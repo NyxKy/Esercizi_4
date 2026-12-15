@@ -8,6 +8,11 @@
   <div class="col-auto">
     <button class="btn btn-primary" (click)="carica(data.value)" [disabled]="loading()">Mostra</button>
   </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary" (click)="caricaSettimana(data.value)" [disabled]="loadingSettimana()">
+      Mostra settimana
+    </button>
+  </div>
 </div>
 
 @if (loading()) {
@@ -36,3 +41,36 @@
     </div>
   </div>
 }
+
+<section class="mt-4">
+  @if (loadingSettimana()) {
+    <div class="spinner-border text-primary" role="status"></div>
+  }
+
+  @if (erroreSettimana(); as msg) {
+    <div class="alert alert-warning">{{ msg }}</div>
+  }
+
+  @if (settimana().length > 0) {
+    <h2 class="h4 mb-3">Settimana di foto</h2>
+    <div class="row row-cols-1 row-cols-md-3 g-3">
+      @for (item of settimana(); track item.date) {
+        <div class="col">
+          <div class="card h-100">
+            @if (item.media_type === 'image') {
+              <img [src]="item.url" class="card-img-top" [alt]="item.title">
+            } @else {
+              <div class="card-body">
+                <a [href]="item.url" target="_blank" rel="noopener">Apri contenuto ({{ item.media_type }})</a>
+              </div>
+            }
+            <div class="card-body">
+              <h3 class="card-title h6">{{ item.title }}</h3>
+              <span class="badge text-bg-secondary">{{ item.date }}</span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>

@@ -25,4 +25,12 @@ export class NasaService {
     }
     return this.http.get<Apod>(this.url, { params });
   }
+
+  getSettimana(inizio: string, fine: string): Observable<Apod[]> {
+    const params = new HttpParams()
+      .set('api_key', environment.nasaKey)
+      .set('start_date', inizio)
+      .set('end_date', fine);
+    return this.http.get<Apod[]>(this.url, { params });
+  }
 }

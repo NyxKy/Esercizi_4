@@ -14,6 +14,11 @@ export class Nasa {
   readonly apod = signal<Apod | null>(null);
   readonly loading = signal(false);
   readonly errore = signal<string | null>(null);
+
+  readonly settimana = signal<Apod[]>([]);
+  readonly loadingSettimana = signal(false);
+  readonly erroreSettimana = signal<string | null>(null);
+
   readonly oggi = new Date().toISOString().slice(0, 10);
 
   constructor() {
@@ -31,6 +36,26 @@ export class Nasa {
       error: (err: HttpErrorResponse) => {
         this.errore.set(this.messaggioErrore(err));
         this.loading.set(false);
+      },
+    });
+  }
+
+  caricaSettimana(fine: string): void {
+    const dataFine = fine || this.oggi;
+    const d = new Date(dataFine);
+    d.setDate(d.getDate() - 6);
+    const inizio = d.toISOString().slice(0, 10);
+
+    this.loadingSettimana.set(true);
+    this.erroreSettimana.set(null);
+    this.nasaService.getSettimana(inizio, dataFine).subscribe({
+      next: (dati) => {
+        this.settimana.set(dati);
+        this.loadingSettimana.set(false);
+      },
+      error: (err: HttpErrorResponse) => {
+        this.erroreSettimana.set(this.messaggioErrore(err));
+        this.loadingSettimana.set(false);
       },
     });
   }
